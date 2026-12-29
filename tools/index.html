@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Retrieval lab · taraswain</title>
+<style>
+*{box-sizing:border-box}body{margin:6vh auto;padding:0 5%;max-width:1080px;background:#f4f6fa;color:#132940;font:16px/1.55 system-ui}
+header{color:#046955;font-weight:700}h1{font-size:clamp(32px,6vw,60px);letter-spacing:-.05em;margin:.3em 0}
+p{max-width:70ch}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px;margin:24px 0}
+textarea,input,button{border:1px solid #bdcad5;border-radius:9px;padding:12px;font:inherit;background:white;color:inherit}
+textarea{display:block;width:100%;height:33vh;font:15px/1.6 monospace;resize:vertical;margin-top:8px}
+button{cursor:pointer;margin:4px 3px 4px 0;font-weight:600}button:hover{border-color:#046955}
+button[aria-pressed=true]{background:#046955;color:white}input{width:100px;margin:6px}output{display:block;color:#415569;margin:10px 0}
+</style>
+<main><header>taraswain &nbsp; / &nbsp; Offline tools</header>
+<h1>Retrieval lab</h1><p>Split by whitespace. Overlap repeats words across chunks. Cost uses your estimates for tokens per word and USD per million tokens. Sample values are illustrative.</p>
+<button id="first" aria-pressed="true">Preview chunks</button>
+<button id="second" aria-pressed="false">Estimate embedding cost</button>
+<div><label>Words per chunk <input type="number" step="any" value="8"></label><label>Overlap <input type="number" step="any" value="2"></label><label>Tokens per word <input type="number" step="any" value="1.3"></label><label>USD per million <input type="number" step="any" value="0.1"></label></div>
+<section><label>Input<textarea id="source" maxlength="200000" spellcheck="false"></textarea></label>
+<label>Result<textarea id="result" readonly spellcheck="false"></textarea></label></section>
+<output id="status" aria-live="polite"></output>
+<button id="example">Load example</button><button id="clear">Clear</button>
+<button id="copy">Copy result</button><button id="save">Download</button>
+<p>Runs in this tab. No uploads or analytics.</p></main>
+<script>
+function transform(input, mode, size=8, overlap=2, ratio=1.3, price=0.1) {
+  if (!Number.isInteger(size)||size<1||!Number.isInteger(overlap)||overlap<0||overlap>=size)
+    throw Error('Use whole words and keep overlap below chunk size.')
+  if (mode && (!(ratio>0)||!(price>=0))) throw Error('Enter a positive ratio and a nonnegative price.')
+  if (!input.trim()) return ''
+  const words=input.trim().split(/\s+/)
+  const count=1+Math.ceil(Math.max(0,words.length-size)/(size-overlap))
+  const tokens=Math.ceil((words.length+(count-1)*overlap)*ratio)
+  if(mode) return [count+' chunks',tokens+' estimated tokens','USD '+(tokens*price/1e6).toFixed(8)+' per pass'].join('\n')
+  if(count>2000||count*size>200000) throw Error('Preview too large. Reduce overlap or input size.')
+  return Array.from({length:count},(_,i)=>{
+    const start=i*(size-overlap)
+    return 'Chunk '+(i+1)+' · words '+(start+1)+'–'+Math.min(words.length,start+size)+'\n'+words.slice(start,start+size).join(' ')
+  }).join('\n\n')
+}
+const el=id=>document.getElementById(id)
+const source=el('source'), result=el('result'), notice=el('status')
+let mode=0
+function render(){
+  result.value=''
+  try {
+    result.value=transform(source.value,mode,...Array.from(document.querySelectorAll('input'),n=>n.valueAsNumber))
+    notice.textContent=result.value ? ''+result.value.length.toLocaleString()+' output characters' : source.value.trim()?'No matches':'Enter data or load an example'
+  } catch(error){notice.textContent=error.message}
+  el('copy').disabled=el('save').disabled=!result.value
+}
+const buttons=[el('first'),el('second')]
+buttons.forEach((button,i)=>button.onclick=()=>{
+  mode=i
+  buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))
+  render()
+})
+document.oninput=render
+el('example').onclick=()=>{source.value="Store hours vary by location. Check the holiday schedule before visiting. The downtown counter closes at six on Fridays.";render()}
+el('clear').onclick=()=>{source.value='';render();source.focus()}
+el('copy').onclick=async()=>{
+  try{await navigator.clipboard.writeText(result.value);notice.textContent='Copied'}
+  catch{result.select();notice.textContent='Use Ctrl+C or Command+C to copy'}
+}
+el('save').onclick=()=>{
+  const link=document.createElement('a')
+  link.href=URL.createObjectURL(new Blob([result.value],{type:'text/plain'}))
+  link.download='retrieval.txt'
+  link.click()
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000)
+}
+el('example').click()
+</script></html>
