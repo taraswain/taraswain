@@ -8,7 +8,7 @@ I also build voice agents and developer tools. My current focus is making it eas
 
 ## [Retrieval lab](tools/index.html)
 
-**Try online** · [RAG chunk preview](https://originalweb.github.io/browser-tools/chunk-preview/) · [Embedding cost calculator](https://originalweb.github.io/browser-tools/embedding-cost/)
+[**Browse all 40 tools**](https://taraswain.github.io/) · [RAG chunk preview](https://taraswain.github.io/chunk-preview/) · [Embedding cost calculator](https://taraswain.github.io/embedding-cost/)
 
 **Preview chunks** · **Estimate embedding cost**
 
