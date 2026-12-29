@@ -8,6 +8,8 @@ I also build voice agents and developer tools. My current focus is making it eas
 
 ## [Retrieval lab](tools/index.html)
 
+**Try online** · [RAG chunk preview](https://originalweb.github.io/browser-tools/chunk-preview/) · [Embedding cost calculator](https://originalweb.github.io/browser-tools/embedding-cost/)
+
 **Preview chunks** · **Estimate embedding cost**
 
 Split by whitespace. Overlap repeats words across chunks. Cost uses your estimates for tokens per word and USD per million tokens. Sample values are illustrative.
